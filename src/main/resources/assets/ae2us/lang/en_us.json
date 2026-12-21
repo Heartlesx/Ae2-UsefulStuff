@@ -1,0 +1,10 @@
+{
+  "ae2us.rounds": "Rounds: %s",
+  "ae2us.rounds.short": "Runs: %s",
+  "ae2us.sort": "Round sorting",
+  "ae2us.current": "Current: %s",
+  "ae2us.left_click": "Left click: %s",
+  "ae2us.sort.default": "Default order",
+  "ae2us.sort.descending": "Most rounds first",
+  "ae2us.sort.ascending": "Fewest rounds first"
+}

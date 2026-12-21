@@ -1,0 +1,7 @@
+.gradle/
+build/
+mods输出/
+交接存档存放/
+功能维护文档/
+AGENTS.md
+CLAUDE.md

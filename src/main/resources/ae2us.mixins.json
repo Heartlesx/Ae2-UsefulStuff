@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.extrarawstyle.ae2us.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["CraftingPlanSummaryMixin", "CraftingPlanSummaryEntryMixin"],
+  "client": ["CraftConfirmTableRendererMixin", "CraftConfirmScreenMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

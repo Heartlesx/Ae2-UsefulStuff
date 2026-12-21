@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="ae2us"
+version="${file.jarVersion}"
+displayName="AE2 Useful Stuff"
+description="Shows and sorts planned pattern executions in AE2 crafting confirmations."
+
+[[dependencies.ae2us]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ae2us]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.3,48)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ae2us]]
+modId="ae2"
+mandatory=true
+versionRange="[15.4.12,16)"
+ordering="AFTER"
+side="BOTH"

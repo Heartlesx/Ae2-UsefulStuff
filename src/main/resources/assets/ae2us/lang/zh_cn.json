@@ -1,0 +1,10 @@
+{
+  "ae2us.rounds": "轮回数量：%s",
+  "ae2us.rounds.short": "轮回：%s",
+  "ae2us.sort": "轮回排序",
+  "ae2us.current": "当前：%s",
+  "ae2us.left_click": "左键：%s",
+  "ae2us.sort.default": "默认排序",
+  "ae2us.sort.descending": "轮回数量从高到低",
+  "ae2us.sort.ascending": "轮回数量从低到高"
+}

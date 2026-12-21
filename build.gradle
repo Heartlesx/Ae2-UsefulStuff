@@ -1,0 +1,46 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+group = 'com.extrarawstyle.ae2us'
+version = "${mod_version}-forge-1.20.1"
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+}
+
+repositories {
+    maven { url = 'https://modmaven.dev' }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.3'
+    if (project.hasProperty('ae2Jar')) {
+        implementation files(project.property('ae2Jar'))
+    } else {
+        implementation('appeng:appliedenergistics2-forge:15.4.12') { transitive = false }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+jar {
+    manifest.attributes('MixinConfigs': 'ae2us.mixins.json', 'Implementation-Version': mod_version)
+    finalizedBy 'reobfJar'
+}
+
+tasks.register('roundCheck', JavaExec) {
+    dependsOn testClasses
+    workingDir layout.buildDirectory.get().asFile
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.extrarawstyle.ae2us.RoundCheck'
+}
+check.dependsOn roundCheck
+
+tasks.register('exportJar', Copy) {
+    dependsOn 'reobfJar', check
+    from jar.archiveFile
+    into 'mods输出'
+}
+build.dependsOn exportJar
