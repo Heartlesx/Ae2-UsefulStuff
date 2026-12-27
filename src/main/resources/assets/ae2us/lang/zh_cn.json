@@ -1,4 +1,11 @@
 {
+  "ae2us.separation": "分离模式",
+  "ae2us.separation.on": "分离模式：已开启",
+  "ae2us.separation.off": "分离模式：已关闭",
+  "ae2us.separation.hint": "导入配方时保留相同物品的独立输入槽。\n适用于装配线等需要分组输入的配方。\n切换后请重新导入配方。",
+  "ae2us.separation.enable": "点击开启",
+  "ae2us.separation.disable": "点击关闭",
+  "ae2us.separation.full": "分离模式：输入槽不足，需要 %s 格，当前可用 %s 格。",
   "ae2us.rounds": "轮回数量：%s",
   "ae2us.rounds.short": "轮回：%s",
   "ae2us.sort": "轮回排序",
@@ -6,5 +13,13 @@
   "ae2us.left_click": "左键：%s",
   "ae2us.sort.default": "默认排序",
   "ae2us.sort.descending": "轮回数量从高到低",
-  "ae2us.sort.ascending": "轮回数量从低到高"
+  "ae2us.sort.ascending": "轮回数量从低到高",
+  "ae2us.stock.used": "库存消耗：%s",
+  "ae2us.stock.short": "消耗：%s",
+  "ae2us.stock.total": "网络库存：%s",
+  "ae2us.stock.left": "预计剩余：%s",
+  "ae2us.stock.sort": "库存消耗排序",
+  "ae2us.stock.sort.default": "默认排序",
+  "ae2us.stock.sort.descending": "库存消耗占比从高到低",
+  "ae2us.stock.sort.ascending": "库存消耗占比从低到高"
 }

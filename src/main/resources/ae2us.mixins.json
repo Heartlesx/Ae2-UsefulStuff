@@ -3,7 +3,8 @@
   "minVersion": "0.8.5",
   "package": "com.extrarawstyle.ae2us.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["CraftingPlanSummaryMixin", "CraftingPlanSummaryEntryMixin"],
-  "client": ["CraftConfirmTableRendererMixin", "CraftConfirmScreenMixin"],
+  "mixins": ["CraftingPlanSummaryMixin", "CraftingPlanSummaryEntryMixin",
+    "TaskProgressMixin", "PatternBufferMixin", "PatternSlotMixin", "BatchCpuMixin"],
+  "client": ["CraftConfirmTableRendererMixin", "CraftConfirmScreenMixin", "EncodingHelperMixin"],
   "injectors": { "defaultRequire": 1 }
 }

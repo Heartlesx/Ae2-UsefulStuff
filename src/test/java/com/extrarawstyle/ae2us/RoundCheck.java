@@ -4,6 +4,8 @@ import appeng.util.ReadableNumberConverter;
 import com.extrarawstyle.ae2us.client.CraftingRoundDisplay;
 import com.extrarawstyle.ae2us.crafting.CraftingRoundCounter;
 import com.extrarawstyle.ae2us.crafting.CraftingRoundSort;
+import com.extrarawstyle.ae2us.crafting.StockConsumption;
+import com.extrarawstyle.ae2us.client.StockConsumptionDisplay;
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.util.List;
@@ -27,7 +29,10 @@ public final class RoundCheck {
     }
 
     public static void main(String[] args) throws IOException {
+        BatchDispatchCheck.run();
+        PatternSeparationCheck.run();
         checkSummaryOrder();
+        checkStock();
         var counter = new CraftingRoundCounter<String>();
         counter.beginPattern();
         counter.addOutput("iron", 50_000);
@@ -57,20 +62,20 @@ public final class RoundCheck {
         var a = new Row("a", 7, 0);
         var b = new Row("b", 7, 0);
         var original = List.of(ingot, dust, crystal, gem, stock, a, big, b);
-        require(sort.view(original, Row::count, Row::missing) == original, "default");
+        require(sort.view(original, Row::count, Row::missing, row -> null) == original, "default");
         sort.cycle();
-        var descending = sort.view(original, Row::count, Row::missing);
+        var descending = sort.view(original, Row::count, Row::missing, row -> null);
         require(descending.equals(
                 List.of(ingot, dust, crystal, gem, big, a, b, stock)), "missing first descending");
-        require(sort.view(original, Row::count, Row::missing) == descending, "cached");
+        require(sort.view(original, Row::count, Row::missing, row -> null) == descending, "cached");
         var complete = List.of(stock, b, big);
-        require(sort.view(complete, Row::count, Row::missing).equals(List.of(big, b, stock)), "complete descending");
+        require(sort.view(complete, Row::count, Row::missing, row -> null).equals(List.of(big, b, stock)), "complete descending");
         sort.cycle();
-        require(sort.view(original, Row::count, Row::missing).equals(
+        require(sort.view(original, Row::count, Row::missing, row -> null).equals(
                 List.of(ingot, dust, crystal, gem, a, b, big, stock)), "missing first ascending");
-        require(sort.view(complete, Row::count, Row::missing).equals(List.of(b, big, stock)), "complete ascending");
+        require(sort.view(complete, Row::count, Row::missing, row -> null).equals(List.of(b, big, stock)), "complete ascending");
         sort.cycle();
-        require(sort.view(original, Row::count, Row::missing) == original, "restore");
+        require(sort.view(original, Row::count, Row::missing, row -> null) == original, "restore");
 
         var buffer = new FriendlyByteBuf(Unpooled.buffer());
         long[] counts = {0, 1, 2048, 50_000, 4_294_967_296L, Long.MAX_VALUE};
@@ -87,6 +92,59 @@ public final class RoundCheck {
             buffer.release();
         }
         System.out.println("Round checks passed");
+    }
+
+    private static void checkStock() {
+        var titanium = StockConsumption.from(1536, 1536, 2000);
+        require(titanium.remaining() == 464 && StockConsumptionDisplay.percent(titanium).equals("76.8%"), "titanium");
+        var full = StockConsumption.from(1000, 3000, 1000);
+        require(full.remaining() == 0 && StockConsumptionDisplay.percent(full).equals("100%"), "exclude emitted");
+        require(StockConsumption.from(0, 20, 10) == null && StockConsumption.from(1, 1, 0) == null
+                && StockConsumption.from(10, 9, 20) == null && StockConsumption.from(11, 11, 10) == null, "unknown");
+        long max = Long.MAX_VALUE;
+        var near = new StockConsumption(max - 1, max);
+        require(near.compareTo(new StockConsumption(max - 2, max - 1)) > 0, "exact ratio");
+        require(StockConsumptionDisplay.percent(near).equals("99.9%"), "near full");
+        require(StockConsumptionDisplay.percent(new StockConsumption(1, max)).equals("<0.01%"), "tiny");
+        require(StockConsumptionDisplay.percent(new StockConsumption(15, 100000)).equals("0.02%"), "round half up");
+        int[] thresholds = {24, 25, 50, 75, 100};
+        for (int i = 0; i < thresholds.length; i++) {
+            require(StockConsumptionDisplay.color(new StockConsumption(thresholds[i], 100))
+                    == CraftingRoundDisplay.values()[i], "stock colors");
+        }
+        require(StockConsumptionDisplay.amount(9999).equals("9,999"), "small stock");
+        require(StockConsumptionDisplay.amount(15360).equals("15.36K"), "thousands");
+        long unit = 1000000;
+        for (String suffix : List.of("M", "G", "T", "P", "E")) {
+            require(StockConsumptionDisplay.amount(unit).equals("1" + suffix), suffix);
+            if (!suffix.equals("E")) unit *= 1000;
+        }
+        var sort = new CraftingRoundSort<String>();
+        var values = java.util.Map.of("a", titanium, "b", new StockConsumption(768, 1000),
+                "full", full, "missing", full);
+        var rows = List.of("none", "a", "missing2", "full", "b", "missing");
+        sort.cycleStock();
+        require(sort.view(rows, r -> 0, r -> r.startsWith("missing") ? 1 : 0, values::get)
+                .equals(List.of("missing2", "missing", "full", "a", "b", "none")), "stock descending");
+        sort.cycleStock();
+        require(sort.view(rows, r -> 0, r -> r.startsWith("missing") ? 1 : 0, values::get)
+                .equals(List.of("missing2", "missing", "a", "b", "full", "none")), "stock ascending");
+        sort.cycleStock();
+        require(sort.view(rows, r -> 0, r -> 0, values::get) == rows, "stock restore");
+        sort.cycle();
+        sort.cycleStock();
+        require(sort.mode() == CraftingRoundSort.Mode.DEFAULT && sort.stockMode() == CraftingRoundSort.Mode.DESCENDING, "switch stock");
+        sort.cycle();
+        require(sort.stockMode() == CraftingRoundSort.Mode.DEFAULT && sort.mode() == CraftingRoundSort.Mode.DESCENDING, "switch rounds");
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            StockConsumption.write(buffer, null);
+            StockConsumption.write(buffer, near);
+            require(StockConsumption.read(buffer) == null && near.equals(StockConsumption.read(buffer))
+                    && !buffer.isReadable(), "stock wire");
+        } finally {
+            buffer.release();
+        }
     }
 
     private static void require(boolean valid, String label) {

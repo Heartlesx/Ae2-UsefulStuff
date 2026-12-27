@@ -1,4 +1,11 @@
 {
+  "ae2us.separation": "Separation mode",
+  "ae2us.separation.on": "Separation mode: On",
+  "ae2us.separation.off": "Separation mode: Off",
+  "ae2us.separation.hint": "Keep identical items in separate input slots when importing recipes.\nUseful for assembly lines. Import again after toggling.",
+  "ae2us.separation.enable": "Click to enable",
+  "ae2us.separation.disable": "Click to disable",
+  "ae2us.separation.full": "Separation mode: Need %s input slots, only %s available.",
   "ae2us.rounds": "Rounds: %s",
   "ae2us.rounds.short": "Runs: %s",
   "ae2us.sort": "Round sorting",
@@ -6,5 +13,13 @@
   "ae2us.left_click": "Left click: %s",
   "ae2us.sort.default": "Default order",
   "ae2us.sort.descending": "Most rounds first",
-  "ae2us.sort.ascending": "Fewest rounds first"
+  "ae2us.sort.ascending": "Fewest rounds first",
+  "ae2us.stock.used": "Stock used: %s",
+  "ae2us.stock.short": "Used: %s",
+  "ae2us.stock.total": "Network stock: %s",
+  "ae2us.stock.left": "Estimated remaining: %s",
+  "ae2us.stock.sort": "Stock usage sorting",
+  "ae2us.stock.sort.default": "Default order",
+  "ae2us.stock.sort.descending": "Highest percentage first",
+  "ae2us.stock.sort.ascending": "Lowest percentage first"
 }

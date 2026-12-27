@@ -7,6 +7,7 @@ import appeng.api.stacks.AEKey;
 import appeng.menu.me.crafting.CraftingPlanSummary;
 import com.extrarawstyle.ae2us.crafting.CraftingRoundCounter;
 import com.extrarawstyle.ae2us.crafting.RoundEntry;
+import com.extrarawstyle.ae2us.crafting.StockConsumption;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,8 +26,13 @@ abstract class CraftingPlanSummaryMixin {
                 counter.addOutput(output.what(), pattern.getValue());
             }
         }
+        var inventory = grid.getStorageService().getCachedInventory();
+        var used = plan.usedItems();
         for (var entry : result.getReturnValue().getEntries()) {
-            ((RoundEntry) entry).ae2us$setRounds(counter.rounds(entry.getWhat(), entry.getMissingAmount()));
+            var row = (RoundEntry) entry;
+            var key = entry.getWhat();
+            row.ae2us$setStock(StockConsumption.from(used.get(key), entry.getStoredAmount(), inventory.get(key)));
+            row.ae2us$setRounds(counter.rounds(entry.getWhat(), entry.getMissingAmount()));
         }
     }
 }

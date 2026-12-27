@@ -17,13 +17,17 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "ae2us", value = Dist.CLIENT)
 public final class CraftingRoundSortButton extends Button {
     public interface Host {
-        Mode ae2us$mode();
-        void ae2us$cycle();
+        Mode ae2us$mode(boolean stock);
+        void ae2us$cycle(boolean stock);
     }
 
     private static final ResourceLocation ICONS =
             ResourceLocation.fromNamespaceAndPath("ae2us", "textures/gui/round_sort.png");
+    private static final ResourceLocation STOCK_ICONS =
+            ResourceLocation.fromNamespaceAndPath("ae2us", "textures/gui/stock_sort.png");
     private final Host host;
+    private final boolean stock;
+    private Mode displayed;
 
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {
@@ -31,17 +35,21 @@ public final class CraftingRoundSortButton extends Button {
             int right = screen.getGuiLeft() + screen.getXSize();
             int x = right + 4;
             int y = screen.getGuiTop() + 8;
-            if (x + 16 > screen.width) {
-                x = right - 20;
+            boolean inside = x + 16 > screen.width;
+            if (inside) {
+                x = right - 38;
                 y = screen.getGuiTop() + 2;
             }
-            event.addListener(new CraftingRoundSortButton(x, y, (Host) screen));
+            event.addListener(new CraftingRoundSortButton(x, y, (Host) screen, false));
+            event.addListener(new CraftingRoundSortButton(inside ? x + 18 : x, inside ? y : y + 18,
+                    (Host) screen, true));
         }
     }
 
-    private CraftingRoundSortButton(int x, int y, Host host) {
-        super(x, y, 16, 16, Component.translatable("ae2us.sort"), button -> host.ae2us$cycle(), DEFAULT_NARRATION);
+    private CraftingRoundSortButton(int x, int y, Host host, boolean stock) {
+        super(x, y, 16, 16, Component.translatable(stock ? "ae2us.stock.sort" : "ae2us.sort"), button -> host.ae2us$cycle(stock), DEFAULT_NARRATION);
         this.host = host;
+        this.stock = stock;
         updateHint();
     }
 
@@ -53,20 +61,24 @@ public final class CraftingRoundSortButton extends Button {
     }
 
     private void updateHint() {
-        Mode mode = host.ae2us$mode();
-        setTooltip(Tooltip.create(Component.translatable("ae2us.sort")
+        Mode mode = host.ae2us$mode(stock);
+        if (mode == displayed) return;
+        displayed = mode;
+        setTooltip(Tooltip.create(Component.translatable(stock ? "ae2us.stock.sort" : "ae2us.sort")
                 .append("\n").append(Component.translatable("ae2us.current", label(mode)))
                 .append("\n\n").append(Component.translatable("ae2us.left_click", label(mode.next())))));
     }
 
-    private static Component label(Mode mode) {
-        return Component.translatable("ae2us.sort." + mode.name().toLowerCase(Locale.ROOT));
+    private Component label(Mode mode) {
+        String prefix = stock ? "ae2us.stock.sort." : "ae2us.sort.";
+        return Component.translatable(prefix + mode.name().toLowerCase(Locale.ROOT));
     }
 
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        updateHint();
         Icon.TOOLBAR_BUTTON_BACKGROUND.getBlitter().dest(getX(), getY()).blit(graphics);
-        graphics.blit(ICONS, getX(), getY(), host.ae2us$mode().ordinal() * 16, 0, 16, 16, 48, 16);
+        graphics.blit(stock ? STOCK_ICONS : ICONS, getX(), getY(), displayed.ordinal() * 16, 0, 16, 16, 48, 16);
         if (isHoveredOrFocused()) {
             graphics.fill(getX(), getY(), getX() + 16, getY() + 16, 0x40FFFFFF);
         }

@@ -20,13 +20,14 @@ abstract class CraftConfirmScreenMixin implements CraftingRoundSortButton.Host {
     @Unique private final CraftingRoundSort<CraftingPlanSummaryEntry> ae2us$sort = new CraftingRoundSort<>();
 
     @Override
-    public CraftingRoundSort.Mode ae2us$mode() {
-        return ae2us$sort.mode();
+    public CraftingRoundSort.Mode ae2us$mode(boolean stock) {
+        return stock ? ae2us$sort.stockMode() : ae2us$sort.mode();
     }
 
     @Override
-    public void ae2us$cycle() {
-        ae2us$sort.cycle();
+    public void ae2us$cycle(boolean stock) {
+        if (stock) ae2us$sort.cycleStock();
+        else ae2us$sort.cycle();
         scrollbar.setCurrentScroll(0);
     }
 
@@ -34,6 +35,6 @@ abstract class CraftConfirmScreenMixin implements CraftingRoundSortButton.Host {
             target = "Lappeng/client/gui/me/crafting/CraftConfirmTableRenderer;render(Lnet/minecraft/client/gui/GuiGraphics;IILjava/util/List;I)V"))
     private List<CraftingPlanSummaryEntry> ae2us$ordered(List<CraftingPlanSummaryEntry> entries) {
         return ae2us$sort.view(entries, entry -> ((RoundEntry) entry).ae2us$getRounds(),
-                CraftingPlanSummaryEntry::getMissingAmount);
+                CraftingPlanSummaryEntry::getMissingAmount, entry -> ((RoundEntry) entry).ae2us$getStock());
     }
 }
