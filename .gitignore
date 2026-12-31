@@ -1,4 +1,5 @@
 .gradle/
+__pycache__/
 build/
 mods输出/
 交接存档存放/

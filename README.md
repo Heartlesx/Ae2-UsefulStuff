@@ -4,6 +4,17 @@
 
 本分支面向 Forge 1.20.1，以 Sky of Grind 为测试基准。
 
+## 物品置顶
+
+在 ME 终端、合成终端、样板编码终端及对应无线终端中，左键或右键点击左侧图钉可正向或反向切换 0～4 行置顶区。关闭置顶区会保留标记。置顶物品跟随当前网络库存更新，搜索和滚动时位置不变。
+
+| 操作 | 效果 |
+| --- | --- |
+| 手持物品左键点击空置顶格，或从 EMI 拖入 | 标记物品，不消耗物品 |
+| 开启置顶后，空手潜行＋中键点击普通库存物品 | 快捷置顶 |
+| 潜行＋中键点击已置顶物品 | 空手取消，手持物品替换 |
+| 潜行＋右键点击图钉 | 确认后清空所有标记，包括隐藏行 |
+
 ## 样板分离模式
 
 在处理样板界面点击中间箭头下方的分叉按钮，绿色表示开启，灰色表示关闭。切换后重新点击 EMI 或 JEI 的 `+` 导入配方。装配线配方中的五格导线若每格 32 根，导入后仍占五格，每格 32 根。
@@ -51,10 +62,10 @@
 .\gradlew.bat build
 ```
 
-默认从 Maven 获取 AE2 15.4.12；离线或需要指定本地 AE2 jar 时：
+默认从 Maven 获取 AE2 和 EMI 编译依赖。也可以指定本地 JAR。
 
 ```powershell
-.\gradlew.bat "-Pae2Jar=path\to\appliedenergistics2-forge-15.4.12.jar" build
+.\gradlew.bat "-Pae2Jar=path\to\appliedenergistics2-forge-15.4.12.jar" "-PemiJar=path\to\emi-unofficial-2.1.2-1.20.1-forge.jar" build
 ```
 
 构建产物输出到 `mods输出/`。

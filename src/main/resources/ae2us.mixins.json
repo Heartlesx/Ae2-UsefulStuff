@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": ["CraftingPlanSummaryMixin", "CraftingPlanSummaryEntryMixin",
     "TaskProgressMixin", "PatternBufferMixin", "PatternSlotMixin", "BatchCpuMixin"],
-  "client": ["CraftConfirmTableRendererMixin", "CraftConfirmScreenMixin", "EncodingHelperMixin"],
+  "client": ["CraftConfirmTableRendererMixin", "CraftConfirmScreenMixin", "EncodingHelperMixin",
+    "PinEncodingToolbarMixin", "PinModalMixin", "PinRepoMixin", "PinMEStorageScreenMixin", "PinToolbarAccessor"],
   "injectors": { "defaultRequire": 1 }
 }

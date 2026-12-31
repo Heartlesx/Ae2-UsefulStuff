@@ -12,6 +12,7 @@ minecraft {
 
 repositories {
     maven { url = 'https://modmaven.dev' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
 }
 
 dependencies {
@@ -20,6 +21,13 @@ dependencies {
         implementation files(project.property('ae2Jar'))
     } else {
         implementation('appeng:appliedenergistics2-forge:15.4.12') { transitive = false }
+    }
+    // EmiPinPlugin: compile-time only optional EMI integration, no runtime dependency.
+    // Use -PemiJar=<path> for Sky of Grind's emi-unofficial-2.1.2-1.20.1-forge.jar.
+    if (project.hasProperty('emiJar')) {
+        compileOnly files(project.property('emiJar'))
+    } else {
+        compileOnly('dev.emi:emi-forge:1.1.19+1.20.1') { transitive = false }
     }
 }
 
